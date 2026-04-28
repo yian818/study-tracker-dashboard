@@ -1,17 +1,4 @@
-export interface Course {
-  id: string;
-  name: string;
-  progress: number;
-  totalHours: number;
-  completedHours: number;
-}
-
-export interface Task {
-  id: string;
-  title: string;
-  completed: boolean;
-  dueDate: string;
-}
+import { Course, Task } from '../types';
 
 export const courses: Course[] = [
   {
