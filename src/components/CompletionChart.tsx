@@ -1,17 +1,33 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
-import { Course } from '../data/mockData';
+import { CompletionChartProps, ChartDataItem } from '../types';
 
-interface CompletionChartProps {
-  courses: Course[];
-}
+const CompletionChart: React.FC<CompletionChartProps> = ({ courses, isLoading = false }) => {
+  if (isLoading) {
+    return (
+      <div className="card">
+        <div className="skeleton-title" />
+        <div className="skeleton-chart" />
+      </div>
+    );
+  }
 
-const CompletionChart: React.FC<CompletionChartProps> = ({ courses }) => {
+  if (!courses || courses.length === 0) {
+    return (
+      <div className="card">
+        <h2>完成率统计</h2>
+        <div className="empty-state">
+          暂无课程数据
+        </div>
+      </div>
+    );
+  }
+
   const totalCourses = courses.length;
   const completedCourses = courses.filter(course => course.progress === 100).length;
   const inProgressCourses = totalCourses - completedCourses;
 
-  const data = [
+  const data: ChartDataItem[] = [
     {
       name: '已完成',
       value: completedCourses,
@@ -24,7 +40,9 @@ const CompletionChart: React.FC<CompletionChartProps> = ({ courses }) => {
     }
   ];
 
-  const overallCompletion = courses.reduce((sum, course) => sum + course.progress, 0) / totalCourses;
+  const overallCompletion = totalCourses > 0 
+    ? courses.reduce((sum, course) => sum + course.progress, 0) / totalCourses 
+    : 0;
 
   return (
     <div className="card">
@@ -40,21 +58,28 @@ const CompletionChart: React.FC<CompletionChartProps> = ({ courses }) => {
               outerRadius={80}
               paddingAngle={5}
               dataKey="value"
+              nameKey="name"
             >
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip />
-            <Legend />
+            <Tooltip 
+              formatter={(value: number, name: string) => [`${value} 门课程`, name]}
+              contentStyle={{ backgroundColor: 'rgba(30, 30, 30, 0.95)', border: 'none', borderRadius: '8px' }}
+            />
+            <Legend 
+              verticalAlign="bottom"
+              height={36}
+            />
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-        <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#6366f1' }}>
+      <div className="completion-summary">
+        <div className="completion-percentage">
           {Math.round(overallCompletion)}%
         </div>
-        <div style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
+        <div className="completion-label">
           总体完成率
         </div>
       </div>
